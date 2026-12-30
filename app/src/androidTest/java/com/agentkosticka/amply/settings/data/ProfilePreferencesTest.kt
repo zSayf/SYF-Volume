@@ -27,6 +27,24 @@ import org.junit.Test
 class ProfilePreferencesTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
+    @Test fun firstVolumeWritePreservesLegacyKeyRouting() = withStore { preferences, store ->
+        store.edit {
+            it[stringPreferencesKey("app_settings_json_v2")] =
+                """{"_schemaVersion":2,"apps":{"0|com.example":{"uid":42,"passVolumeKeysToApp":true}}}"""
+        }
+        assertEquals(SettingsOperationResult.Success, preferences.persistAppVolume("com.example", "App", 42, 0.5f))
+        assertEquals(setOf("com.example"), preferences.volumeKeyPassThroughPackages.first())
+    }
+
+    @Test fun oversizedNumericFieldsCannotWrapIntoValidSettings() = withStore { preferences, store ->
+        val before = store.data.first()
+        for ((key, value) in mapOf("schemaVersion" to 4294967297L, "customDotCount" to 4294967312L)) {
+            val raw = JSONObject(preferences.exportSettings()).put(key, value).toString()
+            assertTrue(preferences.importSettings(raw, ImportMode.REPLACE) is SettingsOperationResult.ValidationFailed)
+            assertEquals(before, store.data.first())
+        }
+    }
+
     @Test fun rejectedMergeLeavesPrimaryBackupAndOtherSettingsIntact() = withStore { preferences, store ->
         assertEquals(SettingsOperationResult.Success, preferences.updateProfileStore { profiles(33) })
         val before = store.data.first()

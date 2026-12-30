@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.ConcurrentHashMap
@@ -92,11 +91,9 @@ class AudioSessionManager(
     // Profile-aware label and icon cache; player mutation remains in UserService.
     private val appMetadataCache = LruCache<String, AppMetadata>(CACHE_SIZE)
     
-    // Volume persistence cache keyed by Android UID.
-    private val uidVolumeCache = ConcurrentHashMap<Int, Float>()
     private val appliedPlayerGains = ConcurrentHashMap<Int, Float>()
     private val seenAppWriteTimes = ConcurrentHashMap<String, Long>()
-    private val volumePersistJobs = ConcurrentHashMap<String, Job>()
+    private val pendingSaves = PendingAppVolumes(managerScope, VOLUME_PERSIST_DEBOUNCE_MS)
     private val pendingVolumeUpdates = ConcurrentHashMap<String, VolumeUpdate>()
     @Volatile
     private var appSettingsCache: Map<AppIdentity, AppSettings> = emptyMap()
@@ -130,19 +127,8 @@ class AudioSessionManager(
             combine(
                 preferencesManager.appSettings,
                 profileCoordinator.effectiveAppVolumes
-            ) { settings, overrides ->
-                settings.mapValues { (identity, setting) ->
-                    setting.copy(defaultVolume = overrides[identity] ?: setting.defaultVolume)
-                }
-            }.distinctUntilChanged().collect { settings ->
+            ) { settings, _ -> settings }.collect { settings ->
                 appSettingsCache = settings
-                uidVolumeCache.clear()
-                settings.values.forEach { setting ->
-                    if (setting.uid >= 0) {
-                        uidVolumeCache[setting.uid] = setting.defaultVolume
-                    }
-                }
-                applyPersistedVolumes(_sessionState.value.sessions)
                 requestRefresh()
             }
         }
@@ -181,10 +167,10 @@ class AudioSessionManager(
                     if (state == VolumeServiceConnectionState.CONNECTED) {
                         appliedPlayerGains.clear()
                         _appVolumeControlStates.value = emptyMap()
-                        requestRefresh()
                     } else {
                         _activeSystemStreams.value = ActiveSystemStreams()
                     }
+                    requestRefresh()
                 }
         }
 
@@ -197,7 +183,9 @@ class AudioSessionManager(
                     }
                 }
                 updates.forEach { update ->
-                    applySessionVolume(update.sessionId, update.target, update.volume, update.origin)
+                    refreshMutex.withLock {
+                        applySessionVolume(update.sessionId, update.target, update.volume, update.origin)
+                    }
                 }
             }
         }
@@ -247,8 +235,7 @@ class AudioSessionManager(
         volumeUpdateJob = null
         appSettingsJob?.cancel()
         appSettingsJob = null
-        volumePersistJobs.values.forEach { it.cancel() }
-        volumePersistJobs.clear()
+        pendingSaves.clear()
         pendingVolumeUpdates.clear()
 
         // Unregister playback callback
@@ -269,7 +256,7 @@ class AudioSessionManager(
         val maxVolume = audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
 
         // Privileged discovery is the sole source of controllable sessions.
-        if (shizukuVolumeManager.isConnected.value) {
+        if (shizukuVolumeManager.isConnected) {
             val playbackResult = shizukuVolumeManager.getActivePlaybacks()
             if (playbackResult != null) {
                 val privilegedPlaybacks = playbackResult
@@ -321,7 +308,7 @@ class AudioSessionManager(
             val cached = appMetadataCache.get(identity.storageKey)
             if (cached != null) {
                 val persistedVolume = getPersistedVolume(cached.packageName, uid)
-                recordSeenAppIfNeeded(cached.packageName, cached.appName, uid, persistedVolume)
+                recordSeenAppIfNeeded(cached.packageName, cached.appName, uid)
                 return AudioSession(
                     sessionId = playback.piid,
                     uid = uid,
@@ -342,7 +329,7 @@ class AudioSessionManager(
             // Cache metadata
             appMetadataCache.put(identity.storageKey, AppMetadata(packageName, appName, appIcon))
             val persistedVolume = getPersistedVolume(packageName, uid)
-            recordSeenAppIfNeeded(packageName, appName, uid, persistedVolume)
+            recordSeenAppIfNeeded(packageName, appName, uid)
 
             AudioSession(
                 sessionId = playback.piid,
@@ -393,7 +380,7 @@ class AudioSessionManager(
 
     fun getOverlayApps(
         foregroundVisitSession: AudioSession?,
-        shizukuConnected: Boolean = shizukuVolumeManager.isConnected.value,
+        shizukuConnected: Boolean = shizukuVolumeManager.isConnected,
         settings: Map<AppIdentity, AppSettings> = appSettingsCache,
         activeSessions: List<AudioSession> = _sessionState.value.sessions,
         controlStates: Map<AppIdentity, AppVolumeControlState> = _appVolumeControlStates.value,
@@ -422,7 +409,7 @@ class AudioSessionManager(
                 appIcon = active?.appIcon
                     ?: foreground?.appIcon
                     ?: loadLauncherIcon(identity.packageName, resolvedUid),
-                volume = setting?.defaultVolume ?: active?.volume ?: foreground!!.volume,
+                volume = active?.volume ?: setting?.defaultVolume ?: foreground!!.volume,
                 isPlaying = active != null,
                 controlState = if (active == null) {
                     AppVolumeControlState.SAVED_ONLY
@@ -452,42 +439,37 @@ class AudioSessionManager(
         volumeUpdateSignals.trySend(Unit)
     }
 
-    private suspend fun applySessionVolume(sessionId: Int, target: AppVolumeTarget, volume: Float, origin: ProfileVolumeContext) {
+    private fun applySessionVolume(sessionId: Int, target: AppVolumeTarget, volume: Float, origin: ProfileVolumeContext) {
         if (origin != profileCoordinator.volumeContext()) return
         val activeSessions = _sessionState.value.sessions
         val targetSession = resolveAppVolumeSession(activeSessions, sessionId, target)
 
         if (targetSession != null) {
-            val uid = targetSession.uid
             val identity = targetSession.identity
-            val packageSessions = activeSessions.filter { it.identity == identity }
-            val targetSessions = packageSessions.ifEmpty {
-                activeSessions.filter { it.uid == uid }
-            }
-            val previousVolume = targetSession.volume
+            val targetSessions = activeSessions.filter { it.identity == identity }
             val gain = toLogarithmicGain(volume)
-            val successfulIds = linkedSetOf<Int>()
+            var successfulPlayers = 0
 
-            if (shizukuVolumeManager.isConnected.value) {
+            if (shizukuVolumeManager.isConnected) {
                 targetSessions.forEach { session ->
                     if (shizukuVolumeManager.setPlayerVolume(session.sessionId, gain)) {
-                        successfulIds += session.sessionId
+                        successfulPlayers++
                         appliedPlayerGains[session.sessionId] = gain
                     }
                 }
             }
-            val result = AppVolumeApplyResult(identity, targetSessions.size, successfulIds.size)
+            val result = AppVolumeApplyResult(identity, targetSessions.size, successfulPlayers)
             _appVolumeControlStates.value += (identity to result.state)
-            if (successfulIds.isNotEmpty()) {
-                updateLocalSessionVolume(uid, volume)
-                schedulePersistSessionVolume(targetSession, volume, origin)
+            if (successfulPlayers > 0) {
+                updateLocalSessionVolume(identity, volume)
             } else {
-                updateLocalSessionVolume(uid, previousVolume)
                 Log.w(TAG, "No active player accepted per-app volume")
+                return
             }
-        } else {
-            Log.w(TAG, "Playback session is no longer active; persisting its saved volume")
-            persistAppVolume(target, volume, origin)
+        }
+        val resolved = targetSession?.let { AppVolumeTarget(it.packageName, it.uid, it.appName) } ?: target
+        pendingSaves.schedule(resolved.identity, volume, origin) {
+            persistAppVolume(resolved, volume, origin)
         }
     }
 
@@ -495,24 +477,12 @@ class AudioSessionManager(
         if (!volume.isFinite() || volume !in 0f..1f) return
         val origin = profileCoordinator.volumeContext()
         val active = _sessionState.value.sessions.firstOrNull { it.identity == target.identity }
-        if (active != null) {
-            setSessionVolume(active.sessionId, target, volume, origin)
-        } else {
-            managerScope.launch {
-                persistAppVolume(target, volume, origin)
-            }
-        }
+        setSessionVolume(active?.sessionId ?: -1, target, volume, origin)
     }
 
-    /**
-     * Update local session state with new volume
-     */
-    private fun updateLocalSessionVolume(uid: Int, volume: Float) {
-        // Update persisted volume cache
-        uidVolumeCache[uid] = volume
-
+    private fun updateLocalSessionVolume(identity: AppIdentity, volume: Float) {
         val updatedSessions = _sessionState.value.sessions.map {
-            if (it.uid == uid) {
+            if (it.identity == identity) {
                 it.copy(volume = volume)
             } else {
                 it
@@ -537,14 +507,14 @@ class AudioSessionManager(
     }
 
     private fun getPersistedVolume(packageName: String, uid: Int): Float {
-        val persisted = appSettingsCache[AppIdentity.fromUid(packageName, uid)]?.defaultVolume
-            ?: uidVolumeCache[uid]
-            ?: 1.0f
-        uidVolumeCache[uid] = persisted
-        return persisted
+        val identity = AppIdentity.fromUid(packageName, uid)
+        return pendingSaves.volume(identity, profileCoordinator.volumeContext())
+            ?: profileCoordinator.effectiveAppVolumes.value[identity]
+            ?: appSettingsCache[identity]?.defaultVolume
+            ?: 1f
     }
 
-    private fun recordSeenAppIfNeeded(packageName: String, appName: String, uid: Int, volume: Float) {
+    private fun recordSeenAppIfNeeded(packageName: String, appName: String, uid: Int) {
         val now = System.currentTimeMillis()
         val identityKey = AppIdentity.fromUid(packageName, uid).storageKey
         val lastWrite = seenAppWriteTimes[identityKey] ?: 0L
@@ -556,30 +526,9 @@ class AudioSessionManager(
                 packageName = packageName,
                 appName = appName,
                 uid = uid,
-                observedVolume = volume,
                 timestamp = now
             )
         }
-    }
-
-    private fun schedulePersistSessionVolume(session: AudioSession, volume: Float, origin: ProfileVolumeContext) {
-        val identityKey = session.identity.storageKey
-        volumePersistJobs.remove(identityKey)?.cancel()
-        volumePersistJobs[identityKey] = managerScope.launch {
-            delay(VOLUME_PERSIST_DEBOUNCE_MS.milliseconds)
-            persistSessionVolume(session, volume, origin)
-            volumePersistJobs.remove(identityKey)
-        }
-    }
-
-    private suspend fun persistSessionVolume(session: AudioSession, volume: Float, origin: ProfileVolumeContext) {
-        uidVolumeCache[session.uid] = volume
-        val target = AppVolumeTarget(
-            packageName = session.packageName,
-            appName = session.appName,
-            uid = session.uid
-        )
-        persistAppVolume(target, volume, origin)
     }
 
     private suspend fun persistAppVolume(target: AppVolumeTarget, volume: Float, origin: ProfileVolumeContext) {
@@ -595,13 +544,13 @@ class AudioSessionManager(
 
     private fun applyPersistedVolumes(sessions: List<AudioSession>) {
         sessions.forEach { session ->
-            val persisted = getPersistedVolume(session.packageName, session.uid)
+            val persisted = session.volume
             val gain = toLogarithmicGain(persisted)
             val previousGain = appliedPlayerGains[session.sessionId]
             if (previousGain == null && persisted >= 1.0f - VOLUME_EPSILON) return@forEach
             if (previousGain != null && abs(previousGain - gain) <= VOLUME_EPSILON) return@forEach
 
-            val applied = shizukuVolumeManager.isConnected.value &&
+            val applied = shizukuVolumeManager.isConnected &&
                 shizukuVolumeManager.setPlayerVolume(session.sessionId, gain)
             if (applied) {
                 appliedPlayerGains[session.sessionId] = gain
@@ -632,6 +581,7 @@ class AudioSessionManager(
             current.sessions.zip(sessions).any { (old, new) ->
                 old.sessionId != new.sessionId ||
                     old.uid != new.uid ||
+                    old.streamType != new.streamType ||
                     old.packageName != new.packageName ||
                     abs(old.volume - new.volume) > VOLUME_EPSILON
             }
@@ -653,7 +603,6 @@ class AudioSessionManager(
         sessions.forEach { session ->
             val existing = compacted[session.identity]
             compacted[session.identity] = existing?.copy(
-                volume = getPersistedVolume(existing.packageName, existing.uid),
                 lastSeenTimestamp = maxOf(existing.lastSeenTimestamp, session.lastSeenTimestamp)
             )
                 ?: session

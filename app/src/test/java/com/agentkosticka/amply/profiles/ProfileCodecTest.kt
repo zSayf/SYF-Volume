@@ -10,6 +10,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ProfileCodecTest {
+    @Test fun malformedProfileCollectionsRecoverFromBackupInsteadOfErasingProfiles() {
+        val profile = AudioProfile("p", "Night", ProfileSaveMode.EXPLICIT, AudioProfileSnapshot(), 1, 1)
+        val store = ProfileStore(mapOf("p" to profile))
+        val backup = ProfileCodec.encode(store)
+        for (bad in listOf("""{"schemaVersion":1,"profiles":{}}""", """{"schemaVersion":1.5,"profiles":[]}""")) {
+            assertEquals(store, ProfileCodec.resolve(bad, backup).store)
+        }
+    }
+
     @Test
     fun roundTripPreservesProfileAwareAppVolumesAndAssignments() {
         val personal = AppIdentity(0, "com.example.chat")

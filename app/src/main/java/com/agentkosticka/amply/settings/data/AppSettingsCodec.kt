@@ -19,8 +19,11 @@ internal object AppSettingsCodec {
         if (raw.isNullOrBlank()) return AppSettingsDecodeResult.Success(emptyMap())
         return try {
             val root = JSONObject(raw)
-            val schema = root.optInt("_schemaVersion", 1)
-            require(schema in 1..SCHEMA_VERSION) { "Unsupported app-settings schema $schema" }
+            if (root.has("_schemaVersion")) {
+                val schema = root.get("_schemaVersion")
+                require(schema is Number && schema.toDouble() % 1.0 == 0.0 &&
+                    schema.toDouble() in 1.0..SCHEMA_VERSION.toDouble()) { "Unsupported app-settings schema $schema" }
+            }
             val apps = root.optJSONObject("apps") ?: root
             val decoded = buildMap {
                 val keys = apps.keys()
@@ -49,7 +52,11 @@ internal object AppSettingsCodec {
                     require(uid >= -1) { "Invalid UID" }
                     val identity = AppIdentity.fromStorageKey(storedKey)
                         ?: AppIdentity.fromUid(packageName, uid)
-                    require(identity.userId >= 0) { "Invalid user ID" }
+                    require(identity.userId >= 0 && identity.packageName == packageName &&
+                        ('|' !in storedKey || storedKey == identity.storageKey) &&
+                        (uid < 0 || identity == AppIdentity.fromUid(packageName, uid))) {
+                        "Inconsistent app identity"
+                    }
                     require(identity !in this) { "Duplicate app identity" }
                     val rawVolume = item.opt("defaultVolume")?.let { raw ->
                         require(raw is Number) { "Invalid volume" }
@@ -99,6 +106,7 @@ internal object AppSettingsCodec {
     }
 
     fun encode(settings: Map<AppIdentity, AppSettings>): String {
+        require(settings.size <= MAX_APP_RECORDS) { "Too many app records" }
         val apps = JSONObject()
         settings.forEach { (identity, setting) ->
             apps.put(

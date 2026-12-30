@@ -77,8 +77,8 @@ internal object ProfileCodec {
     fun decode(raw: String?): ProfileStore {
         if (raw.isNullOrBlank()) return ProfileStore()
         val root = JSONObject(raw)
-        require(root.optInt("schemaVersion", 0) == SCHEMA_VERSION) { "Unsupported profile schema" }
-        val profilesArray = root.optJSONArray("profiles") ?: JSONArray()
+        require((root.opt("schemaVersion") as? Number)?.toDouble() == SCHEMA_VERSION.toDouble()) { "Unsupported profile schema" }
+        val profilesArray = if (root.has("profiles")) root.getJSONArray("profiles") else JSONArray()
         require(profilesArray.length() <= MAX_PROFILES) { "Too many profiles" }
         var totalApps = 0
         val profiles = buildMap {
@@ -106,7 +106,7 @@ internal object ProfileCodec {
         require(profiles.values.map { it.name.lowercase() }.distinct().size == profiles.size) {
             "Duplicate profile name"
         }
-        val devicesArray = root.optJSONArray("devices") ?: JSONArray()
+        val devicesArray = if (root.has("devices")) root.getJSONArray("devices") else JSONArray()
         require(devicesArray.length() <= MAX_DEVICES) { "Too many output devices" }
         val devices = buildMap {
             for (index in 0 until devicesArray.length()) {
@@ -154,7 +154,7 @@ internal object ProfileCodec {
     }
 
     private fun decodeSnapshot(item: JSONObject): AudioProfileSnapshot {
-        val appsObject = item.optJSONObject("apps") ?: JSONObject()
+        val appsObject = if (item.has("apps")) item.getJSONObject("apps") else JSONObject()
         val apps = buildMap {
             val keys = appsObject.keys()
             while (keys.hasNext()) {
@@ -167,7 +167,7 @@ internal object ProfileCodec {
                 put(identity, fraction(appsObject.get(key)))
             }
         }
-        val streamsObject = item.optJSONObject("streams") ?: JSONObject()
+        val streamsObject = if (item.has("streams")) item.getJSONObject("streams") else JSONObject()
         val streams = buildMap {
             val keys = streamsObject.keys()
             while (keys.hasNext()) {
@@ -192,7 +192,8 @@ internal object ProfileCodec {
 
     private fun fraction(raw: Any): Float {
         require(raw is Number) { "Invalid volume" }
-        return raw.toFloat().also { require(it.isFinite() && it in 0f..1f) { "Invalid volume" } }
+        require(raw.toDouble() in 0.0..1.0) { "Invalid volume" }
+        return raw.toFloat()
     }
 
     private fun requiredText(item: JSONObject, key: String, maxLength: Int): String {

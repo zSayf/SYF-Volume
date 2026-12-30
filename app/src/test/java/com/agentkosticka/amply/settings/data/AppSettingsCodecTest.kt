@@ -49,6 +49,28 @@ class AppSettingsCodecTest {
         assertEquals("com.example", AppSettingsCodec.decode(raw).values.single().packageName)
     }
 
+    @Test fun rejectsConflictingAppAndProfileIdentities() {
+        for (key in listOf("0|com.other", "10|com.example", "bad|com.example")) {
+            val raw = """{"apps":{"$key":{"packageName":"com.example","uid":42}}}"""
+            assertTrue(key, AppSettingsCodec.decodeResult(raw) is AppSettingsDecodeResult.Corrupt)
+        }
+    }
+
+    @Test fun rejectsMalformedSchemaInsteadOfAssumingLegacyData() {
+        for (schema in listOf("2.5", "4294967297", "null")) {
+            val raw = """{"_schemaVersion":$schema,"apps":{}}"""
+            assertTrue(schema, AppSettingsCodec.decodeResult(raw) is AppSettingsDecodeResult.Corrupt)
+        }
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun refusesToWriteMoreRecordsThanCanBeReadBack() {
+        val settings = (0..AppSettingsCodec.MAX_APP_RECORDS).map {
+            AppSettings("com.app$it", "App", it)
+        }.associateBy { it.identity }
+        AppSettingsCodec.encode(settings)
+    }
+
     @Test fun futureSchemaIsRejected() {
         assertTrue(
             AppSettingsCodec.decodeResult("""{"_schemaVersion":99,"apps":{}}""") is

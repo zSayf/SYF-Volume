@@ -586,15 +586,11 @@ class PreferencesManager(
                 preferences[CAPTURE_EXCLUSION_ENABLED] = imported.captureExclusionEnabled
                 preferences[AUTOMATICALLY_SAVE_PROFILE_CHANGES] =
                     imported.automaticallySaveProfileChanges
-                val existingPackages = decodeStringSet(preferences[VOLUME_KEY_PASS_THROUGH_JSON])
-                    ?: AppSettingsCodec.legacyPassThroughPackages(
-                        preferences[APP_SETTINGS_JSON_V2] ?: preferences[APP_SETTINGS_JSON]
-                    )
                 preferences[VOLUME_KEY_PASS_THROUGH_JSON] = encodeStringSet(
                     if (mode == ImportMode.REPLACE) {
                         imported.standDownPackages
                     } else {
-                        existingPackages + imported.standDownPackages
+                        decodeStringSet(preferences[VOLUME_KEY_PASS_THROUGH_JSON]).orEmpty() + imported.standDownPackages
                     }
                 )
                 preferences[APP_OVERLAY_ORDER_JSON] = encodeAppOverlayOrder(imported.appOverlayOrder)
@@ -649,7 +645,7 @@ class PreferencesManager(
         require(rawSchema is Number && rawSchema.toDouble() % 1.0 == 0.0) {
             "Invalid settings version"
         }
-        require(rawSchema.toInt() in 1..EXPORT_SCHEMA_VERSION) {
+        require(rawSchema.toDouble() in 1.0..EXPORT_SCHEMA_VERSION.toDouble()) {
             "Unsupported settings version"
         }
         val decoded = AppSettingsCodec.decodeResult(root.getJSONObject("appSettings").toString())
@@ -681,9 +677,9 @@ class PreferencesManager(
             require(rawCount is Number && rawCount.toDouble() % 1.0 == 0.0) {
                 "Invalid custom dot count"
             }
+            require(rawCount.toDouble() in 4.0..60.0) { "Invalid custom dot count" }
             rawCount.toInt()
         } else 16
-        require(customDotCount in 4..60) { "Invalid custom dot count" }
         val pauseDuration = if (root.has("pauseDuration")) {
             require(root.get("pauseDuration") is String) { "Invalid pause duration" }
             AmplyPauseDuration.entries.firstOrNull { it.name == root.getString("pauseDuration") }
@@ -861,6 +857,8 @@ class PreferencesManager(
                 writeAppSettings(preferences, decoded, current)
             }
             result
+        } catch (error: CancellationException) {
+            throw error
         } catch (error: IllegalArgumentException) {
             SettingsOperationResult.ValidationFailed(error.message ?: "Invalid setting")
         } catch (error: Exception) {
@@ -915,6 +913,12 @@ class PreferencesManager(
         previous: Map<AppIdentity, AppSettings>,
         updated: Map<AppIdentity, AppSettings>
     ) {
+        if (preferences[VOLUME_KEY_PASS_THROUGH_JSON] == null) {
+            val legacy = AppSettingsCodec.legacyPassThroughPackages(
+                preferences[APP_SETTINGS_JSON_V2] ?: preferences[APP_SETTINGS_JSON]
+            )
+            preferences[VOLUME_KEY_PASS_THROUGH_JSON] = encodeStringSet(legacy)
+        }
         preferences[APP_SETTINGS_JSON_BACKUP] = AppSettingsCodec.encode(previous)
         preferences[APP_SETTINGS_JSON_V2] = AppSettingsCodec.encode(updated)
     }

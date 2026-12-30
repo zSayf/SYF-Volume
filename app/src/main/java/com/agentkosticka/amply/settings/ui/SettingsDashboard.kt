@@ -583,7 +583,6 @@ fun SettingsDashboard(
     val scope = rememberCoroutineScope()
     val hapticFeedback = LocalHapticFeedback.current
     val dashboardDensity = LocalDensity.current
-    val inactiveVolumeSaveJobs = remember { mutableMapOf<String, Job>() }
     var selectedTabName by rememberSaveable { mutableStateOf(SettingsTab.ACCESS.name) }
     val selectedTab = SettingsTab.entries.firstOrNull { it.name == selectedTabName } ?: SettingsTab.ACCESS
     val pagerState = rememberPagerState(
@@ -714,10 +713,9 @@ fun SettingsDashboard(
         }
     }
 
-    val activeSessionsByIdentity = remember(sessionState.sessions) {
-        sessionState.sessions.associateBy { it.identity }
+    val activeIdentities = remember(sessionState.sessions) {
+        sessionState.sessions.mapTo(linkedSetOf()) { it.identity }
     }
-    val activeIdentities = remember(activeSessionsByIdentity) { activeSessionsByIdentity.keys }
     val showProfileIdentityToggle = remember(
         accessibleProfileCount,
         appSettings,
@@ -924,7 +922,6 @@ fun SettingsDashboard(
     }
     DisposableEffect(Unit) {
         onDispose {
-            inactiveVolumeSaveJobs.values.forEach(Job::cancel)
             positionSaveJob?.cancel()
             reorderAutoScroll.job?.cancel()
             tabNavigation.job?.cancel()
@@ -1287,18 +1284,7 @@ fun SettingsDashboard(
                                         uid = app.uid,
                                         appName = app.appName
                                     )
-                                    val active = activeSessionsByIdentity[app.identity]
-                                    if (active != null) {
-                                        runtime.audioSessionManager.setAppVolume(target, volume)
-                                    } else {
-                                        val saveKey = app.identity.storageKey
-                                        inactiveVolumeSaveJobs.remove(saveKey)?.cancel()
-                                        inactiveVolumeSaveJobs[saveKey] = scope.launch {
-                                            delay(300L.milliseconds)
-                                            runtime.audioSessionManager.setAppVolume(target, volume)
-                                            inactiveVolumeSaveJobs.remove(saveKey)
-                                        }
-                                    }
+                                    runtime.audioSessionManager.setAppVolume(target, volume)
                                 }
                             )
                         }

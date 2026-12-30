@@ -56,6 +56,20 @@ class ProfileStateControllerTest {
         assertEquals(snapshot(0.4f), h.audio)
     }
 
+    @Test fun editsDuringRouteSwitchNeverOverwriteTheDepartingProfile() = runTest {
+        val h = Harness(backgroundScope)
+        h.controller.start()
+        advanceTimeBy(1_000); runCurrent()
+        h.route("headphones", OutputKind.BLUETOOTH)
+        runCurrent()
+        val app = AppIdentity(0, "com.example.music")
+        h.controller.recordAppVolume(app, 0.1f, h.controller.volumeContext())
+        advanceTimeBy(1_000); runCurrent()
+        assertTrue(h.saved("speaker").appVolumes.isEmpty())
+        h.controller.recordAppVolume(app, 0.4f, h.controller.volumeContext())
+        assertEquals(0.4f, h.saved("headphones").appVolumes.getValue(app))
+    }
+
     @Test fun cancellationClearsApplyingAndNewRouteCanSettle() = runTest {
         val h = Harness(backgroundScope)
         h.controller.start()

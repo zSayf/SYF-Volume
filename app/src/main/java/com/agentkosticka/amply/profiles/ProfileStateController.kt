@@ -244,7 +244,7 @@ internal class ProfileStateController(
     // False means a current, deliberately unprofiled edit may use global preferences.
     suspend fun recordAppVolume(identity: AppIdentity, volume: Float, origin: ProfileVolumeContext) = operation {
         load()
-        if (!isCurrent(origin)) return@operation true
+        if (!isCurrent(origin) || origin.outputGeneration != settledGeneration) return@operation true
         val id = origin.profileId ?: return@operation false
         require(volume.isFinite() && volume in 0f..1f) { "Invalid app volume" }
         val automatic = persistence.automaticSaving.first()

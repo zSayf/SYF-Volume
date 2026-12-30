@@ -41,8 +41,7 @@ class ShizukuVolumeManager(
     override val connectionState: StateFlow<VolumeServiceConnectionState> =
         _connectionState.asStateFlow()
 
-    val isConnected: StateFlow<Boolean>
-        field = MutableStateFlow(false)
+    val isConnected: Boolean get() = connectionState.value == VolumeServiceConnectionState.CONNECTED
 
     private val appContext = context.applicationContext
     private val userServiceDebuggable =
@@ -86,7 +85,6 @@ class ShizukuVolumeManager(
             connection = createServiceConnection(generation)
             activeConnection = connection
             _connectionState.value = VolumeServiceConnectionState.BINDING
-            isConnected.value = false
         }
 
         try {
@@ -157,7 +155,6 @@ class ShizukuVolumeManager(
                     serviceBinder = binder
                     deathRecipient = recipient
                     _connectionState.value = VolumeServiceConnectionState.CONNECTED
-                    isConnected.value = true
                 }
                 Log.i(TAG, "UserService connected generation=$generation name=$name")
             }
@@ -183,7 +180,6 @@ class ShizukuVolumeManager(
             clearServiceLocked()
             activeConnection = null
             _connectionState.value = nextState
-            isConnected.value = false
         }
         connection?.let(::unbindConnection)
         Log.w(TAG, "UserService disconnected generation=$generation cause=$cause")
@@ -200,7 +196,6 @@ class ShizukuVolumeManager(
             activeConnection = null
             clearServiceLocked()
             _connectionState.value = nextState
-            isConnected.value = false
         }
         connection?.let(::unbindConnection)
         Log.d(TAG, "Connection cleared cause=$cause nextState=$nextState")
