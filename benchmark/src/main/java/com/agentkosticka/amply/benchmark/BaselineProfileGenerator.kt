@@ -18,14 +18,14 @@ class BaselineProfileGenerator {
 
     @Test
     fun generate() = baselineProfileRule.collect(
-        packageName = "com.agentkosticka.amply",
+        packageName = "com.zsayf.syfvolume",
         includeInStartupProfile = false
     ) {
         pressHome()
         startActivityAndWait(
             Intent().apply {
                 component = ComponentName(
-                    "com.agentkosticka.amply",
+                    "com.zsayf.syfvolume",
                     "com.agentkosticka.amply.benchmarkhost.OverlayBenchmarkHostActivity"
                 )
                 putExtra("scenario", "worst")
@@ -36,9 +36,9 @@ class BaselineProfileGenerator {
             .getInstance(InstrumentationRegistry.getInstrumentation())
         repeat(12) {
             checkNotNull(device.wait(
-                Until.findObject(By.desc(Pattern.compile("(Expand|Collapse) Amply"))),
+                Until.findObject(By.desc(Pattern.compile("(Expand|Collapse) SYF Volume"))),
                 2_000
-            )) { "Amply expand/collapse control was not rendered" }.click()
+            )) { "SYF Volume expand/collapse control was not rendered" }.click()
         }
     }
 }

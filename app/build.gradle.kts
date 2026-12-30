@@ -45,7 +45,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.agentkosticka.amply"
+        applicationId = "com.zsayf.syfvolume"
         minSdk = 29
         targetSdk = amplyTargetSdk
         versionCode = 87

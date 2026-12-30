@@ -35,7 +35,7 @@ enum class RingerExperimentMethod(
     SHIZUKU_INTERNAL_MODE(7, "Privileged internal mode", "Calls IAudioService.setRingerModeInternal from Shizuku's shell process.", true),
     SHIZUKU_NOTIFICATION_ADJUST(8, "Privileged notification steps", "Adjusts the notification stream through IAudioService as the Shizuku shell user.", true),
     SHIZUKU_RING_ADJUST(9, "Privileged ring steps", "Adjusts the ring stream through IAudioService as the Shizuku shell user.", true),
-    SHIZUKU_KEY_INJECTION(10, "Injected volume keys", "Injects system volume-key events while temporarily passing Amply's interception through.", true)
+    SHIZUKU_KEY_INJECTION(10, "Injected volume keys", "Injects system volume-key events while temporarily passing SYF Volume's interception through.", true)
 }
 
 data class RingerExperimentSnapshot(
@@ -327,7 +327,7 @@ class RingerExperimentExecutor(
     }
 
     fun report(): String = buildString {
-        appendLine("Amply ringer experiments")
+        appendLine("SYF Volume ringer experiments")
         appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}; Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
         appendLine("Selected: E${selectedMethod.value.number} ${selectedMethod.value.title}")
         results.value.toSortedMap(compareBy { it.number }).values.forEach { result ->

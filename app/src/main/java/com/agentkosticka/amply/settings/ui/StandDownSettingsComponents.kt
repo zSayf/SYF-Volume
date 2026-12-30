@@ -87,7 +87,7 @@ internal fun VolumeKeyHandlingPanel(
                     )
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("AMPLY IS PAUSED", color = NothingColors.White, fontWeight = FontWeight.Bold)
+                    Text("SYF VOLUME IS PAUSED", color = NothingColors.White, fontWeight = FontWeight.Bold)
                     Text(
                         text = if (isManualPause) {
                             "Until restored manually"
@@ -154,7 +154,7 @@ internal fun VolumeKeyHandlingPanel(
 
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            "Apps selected below receive volume-button presses directly. Amply handles every other app unless it is temporarily paused.",
+            "Apps selected below receive volume-button presses directly. SYF Volume handles every other app unless it is temporarily paused.",
             color = NothingColors.GreyMedium,
             style = MaterialTheme.typography.bodyMedium
         )

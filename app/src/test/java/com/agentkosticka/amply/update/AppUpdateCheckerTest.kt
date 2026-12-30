@@ -65,7 +65,7 @@ class AppUpdateCheckerTest {
         assertEquals(now, store.lastSuccess)
         assertEquals(SemanticVersion(1, 1, 0), checker.availableUpdate.value?.version)
         assertEquals(
-            "https://github.com/AgentKosticka/Amply/releases/tag/v1.1.0",
+            "https://github.com/zSayf/mixer-1/releases/tag/v1.1.0",
             checker.availableUpdate.value?.releaseUrl
         )
     }

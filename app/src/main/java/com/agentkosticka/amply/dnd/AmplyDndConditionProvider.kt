@@ -22,7 +22,7 @@ class AmplyDndConditionProvider : ConditionProviderService() {
         notifyCondition(
             Condition(
                 AmplyDndController.CONDITION_ID,
-                if (active) "Amply Do Not Disturb is on" else "Amply Do Not Disturb is off",
+                if (active) "SYF Volume Do Not Disturb is on" else "SYF Volume Do Not Disturb is off",
                 if (active) Condition.STATE_TRUE else Condition.STATE_FALSE
             )
         )

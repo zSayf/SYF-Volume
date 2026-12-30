@@ -66,10 +66,10 @@ open class OverlayForegroundService : Service() {
         private const val CHANNEL_ID = "amply_overlay_channel"
         private const val NOTIFICATION_ID = 1001
 
-        const val ACTION_START_RUNTIME = "com.agentkosticka.amply.ACTION_START_RUNTIME"
-        const val ACTION_PAUSE = "com.agentkosticka.amply.ACTION_PAUSE"
-        const val ACTION_RESUME = "com.agentkosticka.amply.ACTION_RESUME"
-        const val ACTION_RETRY = "com.agentkosticka.amply.ACTION_RETRY"
+        const val ACTION_START_RUNTIME = "com.zsayf.syfvolume.ACTION_START_RUNTIME"
+        const val ACTION_PAUSE = "com.zsayf.syfvolume.ACTION_PAUSE"
+        const val ACTION_RESUME = "com.zsayf.syfvolume.ACTION_RESUME"
+        const val ACTION_RETRY = "com.zsayf.syfvolume.ACTION_RETRY"
 
         private const val PENDING_SHOW_TTL_MS = 1_000L
 
@@ -405,7 +405,7 @@ open class OverlayForegroundService : Service() {
             "Volume Overlay",
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Keeps Amply (1) overlay active"
+            description = "Keeps SYF Volume overlay active"
             setShowBadge(false)
         }
 
@@ -423,7 +423,7 @@ open class OverlayForegroundService : Service() {
         val status = when {
             health.recoverableError != null -> "Needs attention: ${health.recoverableError.code.name.lowercase().replace('_', ' ')}"
             health.isPaused -> "Volume controls paused"
-            !health.accessibilityConnected -> "Enable the Amply Accessibility Service"
+            !health.accessibilityConnected -> "Enable the SYF Volume Accessibility Service"
             health.shizukuPermission != com.agentkosticka.amply.shizuku.client.ShizukuPermissionState.GRANTED ->
                 "Shizuku permission required"
             health.volumeServiceConnection != com.agentkosticka.amply.shizuku.client.VolumeServiceConnectionState.CONNECTED ->
@@ -431,7 +431,7 @@ open class OverlayForegroundService : Service() {
             else -> "Volume controls active"
         }
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Amply (1)")
+            .setContentTitle("SYF Volume")
             .setContentText(status)
             .setSmallIcon(R.drawable.ic_amply_logo_monochrome)
             .setPriority(NotificationCompat.PRIORITY_LOW)

@@ -38,7 +38,7 @@ class OverlayAnimationBenchmark {
         compilationMode: CompilationMode = CompilationMode.DEFAULT
     ) {
         benchmarkRule.measureRepeated(
-            packageName = "com.agentkosticka.amply",
+            packageName = "com.zsayf.syfvolume",
             metrics = listOf(FrameTimingMetric()),
             iterations = 5,
             compilationMode = compilationMode,
@@ -46,7 +46,7 @@ class OverlayAnimationBenchmark {
             setupBlock = {
                 val intent = Intent().apply {
                     component = ComponentName(
-                        "com.agentkosticka.amply",
+                        "com.zsayf.syfvolume",
                         "com.agentkosticka.amply.benchmarkhost.OverlayBenchmarkHostActivity"
                     )
                     putExtra("scenario", scenario)
@@ -60,10 +60,10 @@ class OverlayAnimationBenchmark {
             repeat(20) {
                 checkNotNull(
                     device.wait(
-                        Until.findObject(By.desc(Pattern.compile("(Expand|Collapse) Amply"))),
+                        Until.findObject(By.desc(Pattern.compile("(Expand|Collapse) SYF Volume"))),
                         2_000
                     )
-                ) { "Amply expand/collapse control was not rendered for '$scenario'" }.click()
+                ) { "SYF Volume expand/collapse control was not rendered for '$scenario'" }.click()
             }
         }
     }

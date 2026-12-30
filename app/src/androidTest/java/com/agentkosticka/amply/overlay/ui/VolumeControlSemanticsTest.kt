@@ -85,7 +85,7 @@ class VolumeControlSemanticsTest {
             }
         }
 
-        compose.onAllNodesWithContentDescription("Pause Amply temporarily").assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("Pause SYF Volume temporarily").assertCountEquals(0)
     }
 
     @Test fun expandedOverlayOpensProfileSelectorFromItsOwnActionButton() {

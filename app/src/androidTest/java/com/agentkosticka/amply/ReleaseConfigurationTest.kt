@@ -12,6 +12,16 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ReleaseConfigurationTest {
+    @Test fun installedIdentityAndShizukuAuthorityBelongToSyfVolume() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        assertEquals("com.zsayf.syfvolume", context.packageName)
+        assertEquals("SYF Volume", context.getString(R.string.app_name))
+        val provider = context.packageManager.resolveContentProvider(
+            "${context.packageName}.shizuku", 0
+        )
+        assertEquals(context.packageName, provider?.packageName)
+    }
+
     @Test fun targetAndDeclaredPermissionsMatchReleasePolicy() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val packageInfo = context.packageManager.getPackageInfo(

@@ -7,7 +7,7 @@ import org.junit.Test
 class ForegroundAppResolverTest {
     private val resolver = ForegroundAppResolver(
         ignoredPackages = setOf(
-            "com.agentkosticka.amply",
+            "com.zsayf.syfvolume",
             "com.keyboard",
             "com.android.permissioncontroller",
             "com.autofill"

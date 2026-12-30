@@ -407,7 +407,7 @@ fun VolumeOverlay(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.PowerSettingsNew,
-                                        contentDescription = "Pause Amply temporarily",
+                                        contentDescription = "Pause SYF Volume temporarily",
                                         tint = NothingColors.White,
                                         modifier = Modifier.size(22.dp)
                                     )

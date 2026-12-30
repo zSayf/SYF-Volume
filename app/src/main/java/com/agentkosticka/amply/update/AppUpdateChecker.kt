@@ -19,9 +19,9 @@ import java.net.URL
 
 internal const val UPDATE_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1_000L
 private const val GITHUB_LATEST_RELEASE_API =
-    "https://api.github.com/repos/AgentKosticka/Amply/releases/latest"
+    "https://api.github.com/repos/zSayf/mixer-1/releases/latest"
 private const val GITHUB_RELEASE_BASE =
-    "https://github.com/AgentKosticka/Amply/releases/tag/v"
+    "https://github.com/zSayf/mixer-1/releases/tag/v"
 private const val MAX_RELEASE_RESPONSE_BYTES = 256 * 1024
 
 internal data class AvailableUpdate(
@@ -144,7 +144,7 @@ private class GitHubLatestReleaseSource : LatestReleaseSource {
             readTimeout = 8_000
             setRequestProperty("Accept", "application/vnd.github+json")
             setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
-            setRequestProperty("User-Agent", "Amply-Android")
+            setRequestProperty("User-Agent", "SYF-Volume-Android")
         }
         try {
             check(connection.responseCode in 200..299) {

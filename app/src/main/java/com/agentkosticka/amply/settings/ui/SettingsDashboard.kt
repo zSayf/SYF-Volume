@@ -510,7 +510,7 @@ private fun buildSanitizedDiagnostics(
     }.getOrNull()
     val versionCode = packageInfo?.longVersionCode
     return buildString {
-        appendLine("Amply diagnostics")
+        appendLine("SYF Volume diagnostics")
         appendLine("Version: ${packageInfo?.versionName ?: "unknown"} ($versionCode)")
         appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
         appendLine("Protocol: $VOLUME_PROTOCOL_VERSION")
@@ -1309,7 +1309,7 @@ fun SettingsDashboard(
                         DataRecoveryPanel(
                             health = appSettingsStoreHealth,
                             staleAppCount = staleAppCount,
-                            onExport = { exportLauncher.launch("amply-settings.json") },
+                            onExport = { exportLauncher.launch("syf-volume-settings.json") },
                             onImport = { importLauncher.launch(arrayOf("application/json", "text/plain")) },
                             onCleanup = { if (staleAppCount > 0) showCleanupConfirmation = true },
                             onRepair = { showRepairConfirmation = true },
@@ -1541,7 +1541,7 @@ fun SettingsDashboard(
                         PermissionButton(
                             "3",
                             "NOTIFICATIONS",
-                            "Show Amply's foreground-service status",
+                            "Show SYF Volume's foreground-service status",
                             appPermissionState.notificationsGranted,
                             onNotificationsClick
                         )
@@ -1580,7 +1580,7 @@ fun SettingsDashboard(
                                         ringerReport = runtime.ringerExperimentExecutor.report()
                                     )
                                     context.getSystemService(ClipboardManager::class.java)
-                                        .setPrimaryClip(ClipData.newPlainText("Amply diagnostics", report))
+                                        .setPrimaryClip(ClipData.newPlainText("SYF Volume diagnostics", report))
                                     Toast.makeText(context, "Diagnostics copied", Toast.LENGTH_SHORT).show()
                                 }) { Text("COPY DIAGNOSTICS", color = NothingColors.White) }
                                 TextButton(onClick = {
@@ -1594,10 +1594,10 @@ fun SettingsDashboard(
                                         Intent.createChooser(
                                             Intent(Intent.ACTION_SEND).apply {
                                                 type = "text/plain"
-                                                putExtra(Intent.EXTRA_SUBJECT, "Amply diagnostics")
+                                                putExtra(Intent.EXTRA_SUBJECT, "SYF Volume diagnostics")
                                                 putExtra(Intent.EXTRA_TEXT, report)
                                             },
-                                            "Share Amply diagnostics"
+                                            "Share SYF Volume diagnostics"
                                         )
                                     )
                                 }) { Text("SHARE", color = NothingColors.White) }
@@ -1692,7 +1692,7 @@ fun SettingsDashboard(
         AmplyPopupDialog(
             onDismissRequest = { pendingRingerTest = null },
             title = "Run device-modifying check?",
-            body = "Amply will temporarily change ringer mode and ring/notification volume, then restore the captured values. The check is blocked during calls, ringing, alarms, or Do Not Disturb.",
+            body = "SYF Volume will temporarily change ringer mode and ring/notification volume, then restore the captured values. The check is blocked during calls, ringing, alarms, or Do Not Disturb.",
             actions = listOf(
                 AmplyPopupAction("Run check", onClick = {
                         pendingRingerTest = null
@@ -1795,7 +1795,7 @@ fun SettingsDashboard(
                 scope.launch { preferences.setShowDndButton(false) }
             },
             title = "Can't enable DND button without permissions",
-            body = "Amply requires Do Not Disturb (Notification Policy) access to show the DND button. Please grant permissions or disable the button.",
+            body = "SYF Volume requires Do Not Disturb (Notification Policy) access to show the DND button. Please grant permissions or disable the button.",
             actions = listOf(
                 AmplyPopupAction(
                     label = "Give permissions",
@@ -1870,7 +1870,7 @@ fun SettingsDashboard(
     if (showResetConfirmation) {
         AmplyPopupDialog(
             onDismissRequest = { showResetConfirmation = false },
-            title = "Reset Amply?",
+            title = "Reset SYF Volume?",
             body = "Layout, volume behavior, app records, pins, stand-down choices, and pause settings return to defaults. Android permissions are not revoked.",
             actions = listOf(
                 AmplyPopupAction(

@@ -228,7 +228,7 @@ internal fun MainVolumePill(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = if (isExpanded) "Collapse Amply" else "Expand Amply",
+                contentDescription = if (isExpanded) "Collapse SYF Volume" else "Expand SYF Volume",
                 tint = if (isExpanded) NothingColors.Red else NothingColors.GreyMedium,
                 modifier = Modifier
                     .size(ExpandControlIconSize)

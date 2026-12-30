@@ -92,7 +92,7 @@ internal fun RingerExperimentPanel(
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "Run these checks only if silent, vibrate, or loud mode is not behaving correctly. Some methods can enable DND or interfere with volume keys; Amply will disable DND if a check turns it on.",
+                            "Run these checks only if silent, vibrate, or loud mode is not behaving correctly. Some methods can enable DND or interfere with volume keys; SYF Volume will disable DND if a check turns it on.",
                             color = NothingColors.White,
                             style = MaterialTheme.typography.bodyMedium
                         )

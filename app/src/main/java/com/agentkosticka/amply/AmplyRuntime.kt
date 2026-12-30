@@ -106,7 +106,7 @@ class AmplyRuntime(context: Context) {
     val connectionState: StateFlow<VolumeServiceConnectionState> = shizukuVolumeManager.connectionState
 
     init {
-        Log.i(TAG, "Creating process-owned Amply runtime")
+        Log.i(TAG, "Creating process-owned SYF Volume runtime")
         profileCoordinator.start()
         runtimeScope.launch(Dispatchers.IO) {
             runCatching { preferencesManager.pruneStaleApps(automatic = true) }

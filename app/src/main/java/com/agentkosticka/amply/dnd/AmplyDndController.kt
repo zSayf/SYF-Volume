@@ -27,7 +27,7 @@ class AmplyDndController(context: Context) {
         internal const val STORAGE_NAME = "amply_dnd_state"
         private const val RULE_ID_KEY = "automatic_rule_id"
         internal const val ACTIVE_KEY = "active"
-        internal val CONDITION_ID: Uri = "condition://com.agentkosticka.amply/manual_dnd".toUri()
+        internal val CONDITION_ID: Uri = "condition://com.zsayf.syfvolume/manual_dnd".toUri()
     }
 
     private val appContext = context.applicationContext
@@ -75,7 +75,7 @@ class AmplyDndController(context: Context) {
             storage.edit { putBoolean(ACTIVE_KEY, active) }
             val condition = Condition(
                 CONDITION_ID,
-                if (active) "Amply Do Not Disturb is on" else "Amply Do Not Disturb is off",
+                if (active) "SYF Volume Do Not Disturb is on" else "SYF Volume Do Not Disturb is off",
                 if (active) Condition.STATE_TRUE else Condition.STATE_FALSE
             )
             runCatching { notificationManager.setAutomaticZenRuleState(ruleId, condition) }
@@ -96,7 +96,7 @@ class AmplyDndController(context: Context) {
             }
         }
         val rule = AutomaticZenRule(
-            "Amply",
+            "SYF Volume",
             ComponentName(appContext, AmplyDndConditionProvider::class.java),
             CONDITION_ID,
             NotificationManager.INTERRUPTION_FILTER_PRIORITY,

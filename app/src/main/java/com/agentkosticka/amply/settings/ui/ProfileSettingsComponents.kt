@@ -326,7 +326,7 @@ internal fun ProfilesSettingsPage(
                 SettingsPanel {
                     Text("IMPROVE BLUETOOTH MATCHING", color = NothingColors.White, fontWeight = FontWeight.Bold)
                     Text(
-                        "Nearby Devices access helps Amply recognize paired Bluetooth outputs. Profiles still work without it.",
+                        "Nearby Devices access helps SYF Volume recognize paired Bluetooth outputs. Profiles still work without it.",
                         color = NothingColors.GreyMedium
                     )
                     Spacer(Modifier.height(10.dp))

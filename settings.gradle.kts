@@ -14,6 +14,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Amply"
+rootProject.name = "SYF Volume"
 include(":app")
 include(":benchmark")

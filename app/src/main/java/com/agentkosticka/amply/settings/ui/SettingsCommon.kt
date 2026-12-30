@@ -123,12 +123,12 @@ internal fun DashboardHeader() {
     ) {
         Image(
             painter = androidx.compose.ui.res.painterResource(id = R.drawable.ic_amply_logo),
-            contentDescription = "Amply logo",
+            contentDescription = "SYF Volume logo",
             modifier = Modifier.size(54.dp)
         )
         Column {
             Text(
-                text = "AMPLY",
+                text = "SYF VOLUME",
                 style = MaterialTheme.typography.displayMedium,
                 color = NothingColors.White
             )
@@ -161,17 +161,17 @@ internal fun ShizukuWarningCard(
     }
     val description = when (permissionState) {
         ShizukuPermissionState.SHIZUKU_NOT_INSTALLED -> "Install Shizuku to enable per-app volume control."
-        ShizukuPermissionState.SHIZUKU_NOT_RUNNING -> "Start Shizuku, then return here to reconnect Amply."
+        ShizukuPermissionState.SHIZUKU_NOT_RUNNING -> "Start Shizuku, then return here to reconnect SYF Volume."
         ShizukuPermissionState.NOT_GRANTED,
         ShizukuPermissionState.SHOULD_SHOW_RATIONALE,
-        ShizukuPermissionState.DENIED -> "Shizuku is running. Grant Amply access to restore per-app volume control."
+        ShizukuPermissionState.DENIED -> "Shizuku is running. Grant SYF Volume access to restore per-app volume control."
         ShizukuPermissionState.UNKNOWN -> "Refresh the Shizuku connection state."
         ShizukuPermissionState.GRANTED -> if (
             connectionState == VolumeServiceConnectionState.PROTOCOL_MISMATCH
         ) {
-            "Amply and its privileged service use different protocols. Update Amply, then retry."
+            "SYF Volume and its privileged service use different protocols. Update SYF Volume, then retry."
         } else {
-            "Amply is restoring per-app volume control."
+            "SYF Volume is restoring per-app volume control."
         }
     }
     val actionText = when (permissionState) {
@@ -332,7 +332,7 @@ internal fun DataRecoveryPanel(
                     MaintenanceButton("REPAIR APP SETTINGS", destructive = true, onClick = onRepair)
                     Spacer(Modifier.height(8.dp))
                 }
-                MaintenanceButton("RESET AMPLY", destructive = true, onClick = onReset)
+                MaintenanceButton("RESET SYF VOLUME", destructive = true, onClick = onReset)
             }
         }
     }
