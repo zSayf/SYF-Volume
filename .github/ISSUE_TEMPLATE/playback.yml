@@ -1,0 +1,37 @@
+name: Playback or device problem
+description: Report a volume, overlay, or compatibility issue in English or Arabic.
+title: "[Audio] "
+labels: [bug]
+body:
+  - type: input
+    id: phone
+    attributes:
+      label: Phone model and Android version / الموبايل وإصدار أندرويد
+      placeholder: "Pixel 7, Android 15"
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: SYF Volume version, player and player version / إصدار التطبيق والمشغّل
+    validations:
+      required: true
+  - type: dropdown
+    id: shizuku
+    attributes:
+      label: Shizuku
+      options: [Connected, Disconnected, Not installed, Unsure]
+    validations:
+      required: true
+  - type: dropdown
+    id: output
+    attributes:
+      label: Audio output / مخرج الصوت
+      options: [Speaker, Bluetooth, Wired, USB, Cast, Other]
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and result / الخطوات والنتيجة
+      description: Which app was playing? Which slider or button did you use? What happened instead of what you expected? Omit private data and full device logs.
+    validations:
+      required: true

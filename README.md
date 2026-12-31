@@ -1,99 +1,90 @@
 # SYF Volume
 
-Based on [Amply](https://github.com/AgentKosticka/Amply) and [Mixer (1)](https://github.com/farizanjum/mixer-1). Upstream copyright and license notices are preserved.
+![SYF Volume by zSayf. At 50% on an app slider the gain is 0.25.](docs/assets/syf-volume.svg)
 
-<div align="center">
+**[Download the Android APK](https://github.com/zSayf/mixer-1/releases/latest)** · [بالعربي](README.ar.md) · [Report a bug](https://github.com/zSayf/mixer-1/issues/new/choose) · [Builds](https://github.com/zSayf/mixer-1/actions/workflows/ci.yml)
 
-**Your Android volume buttons, upgraded.**
+Turn down a game while keeping your music where it is. Press a volume key, expand the panel, then move the game’s slider. SYF Volume remembers the mix for next time.
 
-SYF Volume replaces the stock volume popup with a clean, customizable volume pill. Expand it when you need more control: adjust every system stream, turn down individual apps, or temporarily hand control back to Android.
+Maintained by [@zSayf](https://github.com/zSayf) · Android 10+ · One APK for ARM and x86 phones, 32-bit and 64-bit.
 
-[![Latest release](https://img.shields.io/github/v/release/zSayf/mixer-1?style=for-the-badge&label=Download&color=6C63FF)](https://github.com/zSayf/mixer-1/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/zSayf/mixer-1/total?style=for-the-badge&color=4C9F70)](https://github.com/zSayf/mixer-1/releases)
-[![License](https://img.shields.io/github/license/zSayf/mixer-1?style=for-the-badge&color=3D8BCD)](LICENSE)
+## Get started
 
-<br>
+1. Download the `SYF-Volume-vX.Y.Z.apk` from [Releases](https://github.com/zSayf/mixer-1/releases/latest). The matching `.sha256` file is a checksum.
+2. Install the APK. Open **SYF Volume → Access** and enable the **SYF Volume** accessibility service to use the volume keys and panel.
+3. For individual app sliders, start [Shizuku](https://github.com/RikkaApps/Shizuku), grant SYF Volume access and start playback. Standard Android volume controls also work without Shizuku.
+4. Press a volume key and expand the panel. Pin a favorite app or set a different mix for headphones. Use **Stand-Down** to let a camera or game handle its own buttons.
 
-<img src="docs/assets/amply-overlay-demo.gif" alt="SYF Volume volume pill expanding into system and per-app volume controls" width="310">
+> **Coming from a local debug build?** Export your settings from **Apps** before switching. Android requires the old build to be uninstalled when the signing key changes. Uninstalling clears its data. Import your JSON after installing the release.
 
-<sub>Captured from SYF Volume's real Compose overlay on Android 16. Music, Podcasts, and Game are deterministic sample apps.</sub>
-
-</div>
-
-## What SYF Volume gives you
-
-- **A focused volume pill** that stays close to the edge of your screen and out of the way.
-- **All your important volume controls together**—media, ring, notifications, alarms, calls, and supported optional streams.
-- **Independent app volume** for active audio apps when Shizuku is connected.
-- **Remembered app preferences** so favorite volumes, pinned apps, hidden apps, and display order survive between sessions.
-- **Output profiles and named presets** for keeping different app, system, ringer, and Do Not Disturb levels on your speaker, headphones, Bluetooth devices, and cast routes.
-- **A quick way back to Android's controls** by pausing SYF Volume or letting selected apps receive the original volume-button behavior.
-- **A Quick Settings switch** that lights up while SYF Volume is on and dims while it is paused.
-- **A look that fits your phone** with left or right placement, vertical positioning, and an adjustable dot scale.
+## Inside the volume panel
 
 <table>
-  <tr>
-    <td align="center"><img src="docs/assets/amply-overlay-collapsed.png" alt="Collapsed SYF Volume volume pill" width="180"></td>
-    <td align="center"><img src="docs/assets/amply-overlay-expanded.png" alt="Expanded SYF Volume mixer with system and per-app volume controls" width="310"></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Glanceable when collapsed</strong></td>
-    <td align="center"><strong>Full control when expanded</strong></td>
-  </tr>
+<tr>
+<td width="34%" align="center"><img src="docs/assets/amply-overlay-demo.gif" width="200" alt="Demo of the volume pill expanding into system and per-app sliders"></td>
+<td valign="top">
+
+### One button, two kinds of control
+
+**System sliders** change Android streams such as media, calls and alarms. The media slider affects all apps sharing that stream.
+
+**App sliders** target the active players of a single package in one Android user profile. A work copy and a personal copy can have different levels.
+
+**Output profiles** remember the levels for a speaker, wired headset, Bluetooth device or cast route. Changes made while an output is switching may need to be repeated once it settles.
+
+**Quick Settings** lets you pause and resume the panel. Add the SYF Volume tile from the tile editor.
+
+<sub>The animation is from the upstream Amply demo with sample players. Your own panel follows the apps currently playing.</sub>
+
+</td>
+</tr>
 </table>
 
-## Inside SYF Volume
+## How the mixer works
 
-SYF Volume keeps its controls in one focused dashboard. Check permissions, manage remembered audio apps, shape the overlay, and decide when Android should handle the volume buttons instead.
+```mermaid
+flowchart TD
+    K[Volume key] --> R{Handle this press?}
+    R -->|Paused or excluded| O[Android or foreground app]
+    R -->|Yes| P[Volume panel]
+    P --> S[System slider]
+    S --> M[Android audio stream]
+    P --> A[App slider]
+    A --> Q{Active players for this app?}
+    Q -->|No| D[Save preference for later]
+    Q -->|Yes| V[Shizuku applies gain to each matching player]
+    V --> C{Any player accepted it?}
+    C -->|Yes| D
+    C -->|No| F[Show unavailable and keep previous value]
+```
 
-<table>
-  <tr>
-    <td align="center"><img src="docs/assets/amply-app-dashboard-cropped.png" alt="SYF Volume Access tab showing Shizuku status and Android permissions" width="300"></td>
-    <td align="center"><img src="docs/assets/amply-app-apps-cropped.png" alt="SYF Volume Apps tab showing per-app volume controls and settings recovery" width="300"></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Access at a glance</strong><br><sub>See what is ready and what still needs attention.</sub></td>
-    <td align="center"><strong>Your audio apps</strong><br><sub>Find, pin, organize, and recover app preferences.</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/assets/amply-app-pill-cropped.png" alt="SYF Volume Pill tab showing overlay position and volume dot options" width="300"></td>
-    <td align="center"><img src="docs/assets/amply-app-stand-down-cropped.png" alt="SYF Volume Stand-Down tab showing pause duration and app routing controls" width="300"></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Make the pill yours</strong><br><sub>Choose its side, dot scale, and optional controls.</sub></td>
-    <td align="center"><strong>Choose when SYF Volume steps aside</strong><br><sub>Pause it briefly or hand selected apps back to Android.</sub></td>
-  </tr>
-</table>
+The app slider sends **gain = (slider / 100)²**. At 50% the multiplier is 0.25. This is a digital gain value, not a measurement of perceived loudness. The system media level and player’s own mix also affect what you hear.
 
-## What you need
+| While you drag | What happens |
+| --- | --- |
+| Every 32 ms during a burst | The [session manager](app/src/main/java/com/agentkosticka/amply/audio/session/AudioSessionManager.kt) takes the newest pending value per app. |
+| While Android refreshes the player list | A [pending edit](app/src/main/java/com/agentkosticka/amply/audio/session/PendingAppVolumes.kt) keeps the accepted level tied to that app and output. |
+| After 300 ms without another edit | The app saves the preference. A [profile check](app/src/main/java/com/agentkosticka/amply/profiles/ProfileStateController.kt) prevents an old edit from overwriting another output. |
 
-| Requirement | What it is for |
-|---|---|
-| Android 10 or newer | SYF Volume supports Android API 29+ |
-| SYF Volume Accessibility Service | Required to notice volume-button presses and display the volume panel |
-| [Shizuku](https://github.com/RikkaApps/Shizuku) | Optional; unlocks live per-app volume controls |
-| Notifications | Recommended for runtime status and quick pause or retry actions |
-| Phone permission | Optional; helps SYF Volume keep volume buttons behaving naturally during calls |
-| Nearby Devices | Optional; improves matching between profiles and individual paired Bluetooth outputs |
+The per-app path requests a gain change. It does not issue play, pause or seek commands. Players can still behave differently across Android builds.
 
-SYF Volume works as an improved controller for normal Android volume without Shizuku. Shizuku is only required for discovering active audio players and changing individual app volume.
+## Compatibility and troubleshooting
 
-After installing, open Android's Quick Settings editor and add the **SYF Volume** tile for one-tap pause and resume.
+| Area | What to expect |
+| --- | --- |
+| Android | Android 10 (API 29) or newer. Target API 36. [CI](https://github.com/zSayf/mixer-1/actions/workflows/ci.yml) exercises API 29, 33 and 36. |
+| Processors | One APK includes `armeabi-v7a`, `arm64-v8a`, `x86` and `x86_64`. Bluetooth hardware is optional. |
+| App missing | Start playback and check the Shizuku connection. Some games, browsers and cast players expose no controllable local player. |
+| Accessibility unavailable | On some phones, open **App info → menu → Allow restricted settings** if you trust the APK. Then return to Access. |
+| After a restart | Start Shizuku again if needed and tap **Retry connection**. |
+| Optional permissions | Notifications provide status and pause actions. Phone state helps route call volume. Nearby Devices helps distinguish paired audio outputs. |
 
-## Install
+[Open an issue](https://github.com/zSayf/mixer-1/issues/new/choose) in English or Arabic. Include your Android version, player version, audio output and the slider you moved. Leave out private information and full system logs.
 
-1. Open the [latest release](https://github.com/zSayf/mixer-1/releases/latest).
-2. Download the versioned `SYF-Volume-vX.Y.Z.apk` and its matching `.sha256` file.
-3. Verify the download if you would like to confirm it arrived unchanged.
-4. Install the APK and follow SYF Volume's guided setup.
-5. Enable the specific **SYF Volume** Accessibility Service when Android opens Accessibility settings.
-6. Optionally install and start [Shizuku](https://github.com/RikkaApps/Shizuku) to enable per-app controls.
+<details>
+<summary><strong>Verify a download</strong></summary>
 
-On some Android versions, sideloaded apps cannot enable Accessibility immediately. Open **App info → menu → Allow restricted settings**, then return to SYF Volume and continue setup. SYF Volume includes this guidance in the setup flow.
-
-### Verify the APK
-
-Linux and macOS:
+Linux with sha256sum or macOS with GNU coreutils
 
 ```bash
 sha256sum -c SYF-Volume-vX.Y.Z.apk.sha256
@@ -107,6 +98,8 @@ Get-Content .\SYF-Volume-vX.Y.Z.apk.sha256
 ```
 
 The calculated hash should match the hash in the downloaded `.sha256` file.
+
+</details>
 
 ## Why does SYF Volume use Accessibility?
 
@@ -128,28 +121,6 @@ SYF Volume is designed to keep its state on your device:
 - SYF Volume checks the public GitHub Releases API at most once every 24 hours while online so it can tell you about updates.
 
 There is no advertising SDK or analytics SDK in the app.
-
-## Everyday tips
-
-### I want the normal Android panel for a while
-
-Use SYF Volume's pause button. You can choose how long the pause lasts or restore SYF Volume immediately from the app or notification.
-
-### One app should always receive the original volume keys
-
-Add it to **Stand-Down**. This is useful for camera apps, games, accessibility tools, or anything with special volume-button shortcuts.
-
-### An audio app does not appear in the mixer
-
-Start playback first and check that Shizuku is connected. Some games, native audio engines, browsers, and casting implementations do not expose a controllable Android player; SYF Volume cannot independently adjust players Android does not expose.
-
-### Shizuku stopped after a reboot
-
-Open Shizuku and start it again using your usual Shizuku method, then use **Retry connection** in SYF Volume. Normal system-volume control remains available while Shizuku is disconnected.
-
-### SYF Volume cannot show the panel
-
-Check the Access tab and confirm that the SYF Volume Accessibility Service is still enabled. SYF Volume reports overlay attachment and service connection failures as recoverable states rather than silently ignoring them.
 
 ## Known limitations
 
@@ -207,7 +178,7 @@ Release signing is enabled only when all four variables are available:
 - `AMPLY_KEY_ALIAS`
 - `AMPLY_KEY_PASSWORD`
 
-The tagged-release workflow validates version and target metadata, reuses the successful CI artifact for that commit, signs and verifies the APK, and publishes the APK plus its SHA-256 file. R8 mappings remain private workflow artifacts.
+Official APKs are signed outside the source tree. The optional tagged-release workflow requires the repository variable `SYF_CI_SIGNING=true`, the signing secrets and a successful CI run for the tag commit. It validates version and target metadata, reuses the successful CI artifact for that commit, signs and verifies the APK, and publishes the APK plus its SHA-256 file. R8 mappings are excluded from release downloads.
 
 ### Baseline profiles and benchmarks
 
@@ -220,6 +191,10 @@ Generated Baseline Profiles live in `app/src/main/generated/baselineProfiles`. R
 The benchmark host provides deterministic overlay states for animation measurement and documentation captures. Physical-device testing is still required for the real Accessibility, hardware-key, Shizuku, calling, and OEM-specific paths.
 
 </details>
+
+## Credits
+
+SYF Volume builds on [Amply](https://github.com/AgentKosticka/Amply) by AgentKosticka and [Mixer (1)](https://github.com/farizanjum/mixer-1) by farizanjum. This fork adds playback continuity checks, per-profile save protections and its own release channel.
 
 ## License and notices
 

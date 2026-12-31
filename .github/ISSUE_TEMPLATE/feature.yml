@@ -1,0 +1,12 @@
+name: Feature idea
+description: Suggest a change in English or Arabic.
+title: "[Idea] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: usecase
+    attributes:
+      label: What do you want to do? / إيه اللي حابب تعمله؟
+      description: Describe the situation and how you would like the controls to behave.
+    validations:
+      required: true
