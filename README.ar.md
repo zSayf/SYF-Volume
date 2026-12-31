@@ -1,6 +1,6 @@
 # SYF Volume
 
-[تحميل آخر إصدار](https://github.com/zSayf/mixer-1/releases/latest) · [الإبلاغ عن مشكلة](https://github.com/zSayf/mixer-1/issues/new/choose) · [English](README.md)
+[تحميل آخر إصدار](https://github.com/zSayf/SYF-Volume/releases/latest) · [الإبلاغ عن مشكلة](https://github.com/zSayf/SYF-Volume/issues/new/choose) · [English](README.md)
 
 بتسمع مزيكا وعايز توطّي صوت اللعبة لوحدها؟ اضغط زرار الصوت، افتح اللوحة، وحرّك شريط اللعبة. لو حرّكت شريط الميديا الرئيسي هيتغيّر صوت الاتنين.
 
@@ -27,6 +27,6 @@
 
 - لو التطبيق مش ظاهر، اتأكد إنه بيشغّل صوت وإن Shizuku متصل. بعض الألعاب وأجهزة البث مش بتتيح مشغّل محلي قابل للتحكم.
 - لو أعدت تشغيل الموبايل، ممكن تحتاج تشغّل Shizuku تاني وتضغط **Retry connection**.
-- لو الصوت وقف أو رجع للبداية، [افتح بلاغ بالعربي](https://github.com/zSayf/mixer-1/issues/new/choose) واكتب نوع الموبايل، إصدار أندرويد، المشغّل، السماعة، وأنهي شريط حرّكته. بلاش ترفق بيانات شخصية أو سجلات الجهاز الكاملة.
+- لو الصوت وقف أو رجع للبداية، [افتح بلاغ بالعربي](https://github.com/zSayf/SYF-Volume/issues/new/choose) واكتب نوع الموبايل، إصدار أندرويد، المشغّل، السماعة، وأنهي شريط حرّكته. بلاش ترفق بيانات شخصية أو سجلات الجهاز الكاملة.
 
 المشروع بيطوّره [zSayf](https://github.com/zSayf) اعتمادًا على [Amply](https://github.com/AgentKosticka/Amply) و[Mixer (1)](https://github.com/farizanjum/mixer-1) بموجب [ترخيص Apache 2.0](LICENSE).

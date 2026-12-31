@@ -2,7 +2,7 @@
 
 ![SYF Volume by zSayf. At 50% on an app slider the gain is 0.25.](docs/assets/syf-volume.svg)
 
-**[Download the Android APK](https://github.com/zSayf/mixer-1/releases/latest)** · [بالعربي](README.ar.md) · [Report a bug](https://github.com/zSayf/mixer-1/issues/new/choose) · [Builds](https://github.com/zSayf/mixer-1/actions/workflows/ci.yml)
+**[Download the Android APK](https://github.com/zSayf/SYF-Volume/releases/latest)** · [بالعربي](README.ar.md) · [Report a bug](https://github.com/zSayf/SYF-Volume/issues/new/choose) · [Builds](https://github.com/zSayf/SYF-Volume/actions/workflows/ci.yml)
 
 Turn down a game while keeping your music where it is. Press a volume key, expand the panel, then move the game’s slider. SYF Volume remembers the mix for next time.
 
@@ -10,7 +10,7 @@ Maintained by [@zSayf](https://github.com/zSayf) · Android 10+ · One APK for A
 
 ## Get started
 
-1. Download the `SYF-Volume-vX.Y.Z.apk` from [Releases](https://github.com/zSayf/mixer-1/releases/latest). The matching `.sha256` file is a checksum.
+1. Download the `SYF-Volume-vX.Y.Z.apk` from [Releases](https://github.com/zSayf/SYF-Volume/releases/latest). The matching `.sha256` file is a checksum.
 2. Install the APK. Open **SYF Volume → Access** and enable the **SYF Volume** accessibility service to use the volume keys and panel.
 3. For individual app sliders, start [Shizuku](https://github.com/RikkaApps/Shizuku), grant SYF Volume access and start playback. Standard Android volume controls also work without Shizuku.
 4. Press a volume key and expand the panel. Pin a favorite app or set a different mix for headphones. Use **Stand-Down** to let a camera or game handle its own buttons.
@@ -72,14 +72,14 @@ The per-app path requests a gain change. It does not issue play, pause or seek c
 
 | Area | What to expect |
 | --- | --- |
-| Android | Android 10 (API 29) or newer. Target API 36. [CI](https://github.com/zSayf/mixer-1/actions/workflows/ci.yml) exercises API 29, 33 and 36. |
+| Android | Android 10 (API 29) or newer. Target API 36. [CI](https://github.com/zSayf/SYF-Volume/actions/workflows/ci.yml) exercises API 29, 33 and 36. |
 | Processors | One APK includes `armeabi-v7a`, `arm64-v8a`, `x86` and `x86_64`. Bluetooth hardware is optional. |
 | App missing | Start playback and check the Shizuku connection. Some games, browsers and cast players expose no controllable local player. |
 | Accessibility unavailable | On some phones, open **App info → menu → Allow restricted settings** if you trust the APK. Then return to Access. |
 | After a restart | Start Shizuku again if needed and tap **Retry connection**. |
 | Optional permissions | Notifications provide status and pause actions. Phone state helps route call volume. Nearby Devices helps distinguish paired audio outputs. |
 
-[Open an issue](https://github.com/zSayf/mixer-1/issues/new/choose) in English or Arabic. Include your Android version, player version, audio output and the slider you moved. Leave out private information and full system logs.
+[Open an issue](https://github.com/zSayf/SYF-Volume/issues/new/choose) in English or Arabic. Include your Android version, player version, audio output and the slider you moved. Leave out private information and full system logs.
 
 <details>
 <summary><strong>Verify a download</strong></summary>

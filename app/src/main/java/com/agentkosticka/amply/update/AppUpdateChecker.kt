@@ -19,9 +19,9 @@ import java.net.URL
 
 internal const val UPDATE_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1_000L
 private const val GITHUB_LATEST_RELEASE_API =
-    "https://api.github.com/repos/zSayf/mixer-1/releases/latest"
+    "https://api.github.com/repos/zSayf/SYF-Volume/releases/latest"
 private const val GITHUB_RELEASE_BASE =
-    "https://github.com/zSayf/mixer-1/releases/tag/v"
+    "https://github.com/zSayf/SYF-Volume/releases/tag/v"
 private const val MAX_RELEASE_RESPONSE_BYTES = 256 * 1024
 
 internal data class AvailableUpdate(
