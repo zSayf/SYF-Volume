@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           APK="$(find app/build/outputs/apk/release -name '*.apk' -print -quit)"
-          BASELINE="$(tr -d '[:space:]' < ci/release-apk-size.txt)"
+          BASELINE=3143240
           ACTUAL="$(stat -c%s "$APK")"
           LIMIT="$((BASELINE + BASELINE / 10))"
           echo "Release APK: $ACTUAL bytes; baseline: $BASELINE; limit: $LIMIT"

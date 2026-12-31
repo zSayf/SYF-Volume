@@ -45,5 +45,6 @@ Desktop.ini
 .Trashes
 
 # Project specific
+/app/src/main/baseline-prof.txt
 PROJECT_SUMMARY.md
 nul
