@@ -13,6 +13,9 @@ Maintained by [@zSayf](https://github.com/zSayf) · Android 10+ · One APK for A
 1. Download the `SYF-Volume-vX.Y.Z.apk` from [Releases](https://github.com/zSayf/SYF-Volume/releases/latest). The matching `.sha256` file is a checksum.
 2. Install the APK. Open **SYF Volume → Access** and enable the **SYF Volume** accessibility service to use the volume keys and panel.
 3. For individual app sliders, start [Shizuku](https://github.com/RikkaApps/Shizuku), grant SYF Volume access and start playback. Standard Android volume controls also work without Shizuku.
+
+   > I currently use **Kirizuku** on my phone. — @zSayf
+
 4. Press a volume key and expand the panel. Pin a favorite app or set a different mix for headphones. Use **Stand-Down** to let a camera or game handle its own buttons.
 
 > **Coming from a local debug build?** Export your settings from **Apps** before switching. Android requires the old build to be uninstalled when the signing key changes. Uninstalling clears its data. Import your JSON after installing the release.
