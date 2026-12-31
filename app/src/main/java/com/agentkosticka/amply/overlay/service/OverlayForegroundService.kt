@@ -21,6 +21,8 @@ import com.agentkosticka.amply.MainActivity
 import com.agentkosticka.amply.R
 import com.agentkosticka.amply.runtime.RuntimeErrorCode
 import com.agentkosticka.amply.runtime.RuntimeHealth
+import com.agentkosticka.amply.permissions.volumeKeyServiceEnabled
+import com.agentkosticka.amply.permissions.volumeKeyStatus
 import com.agentkosticka.amply.settings.model.OverlaySide
 import com.agentkosticka.amply.settings.model.AppIdentity
 import com.agentkosticka.amply.settings.model.AppSettings
@@ -423,7 +425,7 @@ open class OverlayForegroundService : Service() {
         val status = when {
             health.recoverableError != null -> "Needs attention: ${health.recoverableError.code.name.lowercase().replace('_', ' ')}"
             health.isPaused -> "Volume controls paused"
-            !health.accessibilityConnected -> "Enable the SYF Volume Accessibility Service"
+            !health.accessibilityConnected -> volumeKeyStatus(volumeKeyServiceEnabled(), connected = false)
             health.shizukuPermission != com.agentkosticka.amply.shizuku.client.ShizukuPermissionState.GRANTED ->
                 "Shizuku permission required"
             health.volumeServiceConnection != com.agentkosticka.amply.shizuku.client.VolumeServiceConnectionState.CONNECTED ->

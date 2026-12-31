@@ -119,6 +119,7 @@ import com.agentkosticka.amply.AmplyRuntime
 import com.agentkosticka.amply.audio.session.AudioSessionState
 import com.agentkosticka.amply.audio.session.AppVolumeTarget
 import com.agentkosticka.amply.permissions.AppPermissionState
+import com.agentkosticka.amply.permissions.volumeKeyStatus
 import com.agentkosticka.amply.settings.data.PreferencesManager
 import com.agentkosticka.amply.settings.model.AmplyPauseDuration
 import com.agentkosticka.amply.settings.model.AppIdentity
@@ -1512,8 +1513,8 @@ fun SettingsDashboard(
                         PermissionButton(
                             "1",
                             "VOLUME KEYS",
-                            "Enable accessibility service",
-                            appPermissionState.volumeKeysGranted,
+                            volumeKeyStatus(appPermissionState.volumeKeysGranted, runtimeHealth.accessibilityConnected),
+                            appPermissionState.volumeKeysGranted || runtimeHealth.accessibilityConnected,
                             onAccessibilityClick
                         )
                         Spacer(Modifier.height(10.dp))

@@ -2,14 +2,12 @@ package com.agentkosticka.amply
 
 import android.Manifest
 import android.content.Intent
-import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.NotificationManager
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -37,6 +35,7 @@ import com.agentkosticka.amply.settings.ui.AmplyPopupAction
 import com.agentkosticka.amply.settings.ui.AmplyPopupActionTone
 import com.agentkosticka.amply.settings.ui.AmplyPopupDialog
 import com.agentkosticka.amply.permissions.AppPermissionState
+import com.agentkosticka.amply.permissions.volumeKeyServiceEnabled
 import com.agentkosticka.amply.service.VolumeKeyService
 import com.agentkosticka.amply.setup.SetupViewModel
 import com.agentkosticka.amply.setup.SetupWizardScreen
@@ -106,7 +105,7 @@ class MainActivity : ComponentActivity() {
         val runtimeHealth by runtime.runtimeHealth.collectAsState()
         val availableUpdate by runtime.updateChecker.availableUpdate.collectAsState()
         val readiness = SetupReadiness(
-            accessibilityEnabled = permissionState.volumeKeysGranted,
+            accessibilityEnabled = permissionState.volumeKeysGranted || runtimeHealth.accessibilityConnected,
             shizukuPermission = shizukuPermission,
             volumeServiceConnection = connectionState
         )
@@ -213,19 +212,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun refreshPermissionState() {
-        val accessibilityManager = getSystemService(AccessibilityManager::class.java)
-        val volumeKeysGranted = runCatching {
-            accessibilityManager
-                .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
-                .any { service ->
-                    val serviceInfo = service.resolveInfo.serviceInfo
-                    serviceInfo.packageName == packageName &&
-                        serviceInfo.name == VolumeKeyService::class.java.name
-                }
-        }.getOrDefault(false)
-
         _appPermissionState.value = AppPermissionState(
-            volumeKeysGranted = volumeKeysGranted,
+            volumeKeysGranted = volumeKeyServiceEnabled(),
             notificationPolicyGranted = getSystemService(NotificationManager::class.java)
                 .isNotificationPolicyAccessGranted,
             phoneStateGranted = checkSelfPermission(Manifest.permission.READ_PHONE_STATE) ==
