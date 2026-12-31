@@ -1493,7 +1493,7 @@ fun SettingsDashboard(
                                         ShizukuPermissionState.SHOULD_SHOW_RATIONALE,
                                         ShizukuPermissionState.DENIED -> shizukuRepository.requestPermission()
                                         ShizukuPermissionState.SHIZUKU_NOT_RUNNING -> openShizukuApp(context)
-                                        ShizukuPermissionState.SHIZUKU_NOT_INSTALLED -> openShizukuDownload(context)
+                                        ShizukuPermissionState.SHIZUKU_NOT_INSTALLED,
                                         ShizukuPermissionState.UNKNOWN -> shizukuRepository.checkPermissionState()
                                         ShizukuPermissionState.GRANTED -> runtime.retryVolumeServiceConnection()
                                     }
@@ -1505,6 +1505,7 @@ fun SettingsDashboard(
                             )
                         }
                     }
+                    item { SettingsPanel { ManagerDownloads() } }
                     item {
                         SectionTitle("PERMISSIONS")
                         Spacer(Modifier.height(10.dp))

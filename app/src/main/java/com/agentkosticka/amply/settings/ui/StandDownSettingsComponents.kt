@@ -29,7 +29,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import com.agentkosticka.amply.settings.model.AmplyPauseDuration
 import com.agentkosticka.amply.ui.theme.NothingColors
 
@@ -240,19 +239,10 @@ internal fun StandDownAppRow(
 
 internal fun openShizukuApp(context: Context) {
     val intent = context.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
-    if (intent != null) {
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        context.startActivity(intent)
-    } else {
-        openShizukuDownload(context)
+    if (intent == null || runCatching {
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }.isFailure
+    ) {
+        android.widget.Toast.makeText(context, "Could not open the manager.", android.widget.Toast.LENGTH_SHORT).show()
     }
 }
-
-internal fun openShizukuDownload(context: Context) {
-    val intent = Intent(Intent.ACTION_VIEW).apply {
-        data = "https://github.com/RikkaApps/Shizuku/releases".toUri()
-        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-    }
-    context.startActivity(intent)
-}
-

@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.agentkosticka.amply.R
 import com.agentkosticka.amply.permissions.AppPermissionState
+import com.agentkosticka.amply.settings.ui.ManagerDownloads
 import com.agentkosticka.amply.shizuku.client.ShizukuPermissionState
 import com.agentkosticka.amply.shizuku.client.VolumeServiceConnectionState
 import com.agentkosticka.amply.ui.theme.NothingColors
@@ -152,7 +153,7 @@ internal fun SetupWizardScreen(
                     connected = shizukuReady,
                     onAction = {
                         when (shizukuState) {
-                            ShizukuPermissionState.SHIZUKU_NOT_INSTALLED -> viewModel.openShizukuDownload()
+                            ShizukuPermissionState.SHIZUKU_NOT_INSTALLED -> viewModel.checkShizukuState()
                             ShizukuPermissionState.SHIZUKU_NOT_RUNNING -> viewModel.openShizukuApp()
                             ShizukuPermissionState.GRANTED -> onRetryConnection()
                             else -> viewModel.requestShizukuPermission()
@@ -528,15 +529,18 @@ private fun ShizukuStep(
             )
             if (!connected) {
                 Spacer(Modifier.height(14.dp))
-                OutlinedButton(onClick = onAction, modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        when (state) {
-                            ShizukuPermissionState.SHIZUKU_NOT_INSTALLED -> stringResource(R.string.setup_install_shizuku)
-                            ShizukuPermissionState.SHIZUKU_NOT_RUNNING -> stringResource(R.string.setup_open_shizuku)
-                            ShizukuPermissionState.GRANTED -> stringResource(R.string.setup_retry_connection)
-                            else -> stringResource(R.string.setup_connect_shizuku)
-                        }
-                    )
+                if (state == ShizukuPermissionState.SHIZUKU_NOT_INSTALLED) {
+                    ManagerDownloads()
+                } else {
+                    OutlinedButton(onClick = onAction, modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            when (state) {
+                                ShizukuPermissionState.SHIZUKU_NOT_RUNNING -> stringResource(R.string.setup_open_shizuku)
+                                ShizukuPermissionState.GRANTED -> stringResource(R.string.setup_retry_connection)
+                                else -> stringResource(R.string.setup_connect_shizuku)
+                            }
+                        )
+                    }
                 }
                 OutlinedButton(onClick = onRefresh, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.setup_refresh))

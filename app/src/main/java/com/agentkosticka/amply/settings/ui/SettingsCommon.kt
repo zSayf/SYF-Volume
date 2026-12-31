@@ -13,6 +13,10 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import android.widget.Toast
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -140,6 +144,35 @@ internal fun DashboardHeader() {
         }
     }
 }
+
+@Composable
+internal fun ManagerDownloads() {
+    val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    Text("Download one manager from GitHub", color = NothingColors.GreyMedium,
+        style = MaterialTheme.typography.bodyMedium)
+    Spacer(Modifier.height(8.dp))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        for ((name, url) in listOf(
+            "Shizuku" to "https://github.com/RikkaApps/Shizuku/releases",
+            "Kirizuku" to "https://github.com/kasimeka/kirizuku/releases/latest"
+        )) {
+            OutlinedButton(
+                onClick = {
+                    runCatching { uriHandler.openUri(url) }.onFailure {
+                        Toast.makeText(context, "Could not open the $name download page.", Toast.LENGTH_SHORT).show()
+                    }
+                },
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Text(name, color = NothingColors.White, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
 @Composable
 internal fun ShizukuWarningCard(
     permissionState: ShizukuPermissionState,
@@ -148,7 +181,7 @@ internal fun ShizukuWarningCard(
     onRefresh: () -> Unit
 ) {
     val title = when (permissionState) {
-        ShizukuPermissionState.SHIZUKU_NOT_INSTALLED -> "SHIZUKU NOT INSTALLED"
+        ShizukuPermissionState.SHIZUKU_NOT_INSTALLED -> "NO MANAGER INSTALLED"
         ShizukuPermissionState.SHIZUKU_NOT_RUNNING -> "SHIZUKU NOT RUNNING"
         ShizukuPermissionState.DENIED -> "SHIZUKU PERMISSION DENIED"
         ShizukuPermissionState.UNKNOWN -> "CHECKING SHIZUKU"
@@ -160,7 +193,7 @@ internal fun ShizukuWarningCard(
         else -> "SHIZUKU NOT CONNECTED"
     }
     val description = when (permissionState) {
-        ShizukuPermissionState.SHIZUKU_NOT_INSTALLED -> "Install Shizuku to enable per-app volume control."
+        ShizukuPermissionState.SHIZUKU_NOT_INSTALLED -> "Install Shizuku or Kirizuku for per-app volume control."
         ShizukuPermissionState.SHIZUKU_NOT_RUNNING -> "Start Shizuku, then return here to reconnect SYF Volume."
         ShizukuPermissionState.NOT_GRANTED,
         ShizukuPermissionState.SHOULD_SHOW_RATIONALE,
@@ -175,7 +208,7 @@ internal fun ShizukuWarningCard(
         }
     }
     val actionText = when (permissionState) {
-        ShizukuPermissionState.SHIZUKU_NOT_INSTALLED -> "INSTALL"
+        ShizukuPermissionState.SHIZUKU_NOT_INSTALLED -> null
         ShizukuPermissionState.SHIZUKU_NOT_RUNNING -> "OPEN SHIZUKU"
         ShizukuPermissionState.UNKNOWN -> "CHECK"
         ShizukuPermissionState.GRANTED -> "RETRY"
@@ -222,7 +255,7 @@ internal fun ShizukuWarningCard(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Button(
+            if (actionText != null) Button(
                 onClick = onAction,
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(14.dp),

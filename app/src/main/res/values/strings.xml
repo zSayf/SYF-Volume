@@ -24,8 +24,8 @@
     <string name="setup_restricted_settings_description">Some newer phones ask you to trust sideloaded apps first. Open SYF Volume’s app info, tap the menu in the top-right, then choose “Allow restricted settings.” Come back here when you’re done.</string>
     <string name="setup_open_app_info">Open SYF Volume app info</string>
     <string name="setup_shizuku_optional_welcome_title">Want the best experience?</string>
-    <string name="setup_shizuku_consumer_description">Shizuku unlocks SYF Volume’s per-app volume controls. It’s optional, and you can add it later from the Access tab.</string>
-    <string name="setup_shizuku_without_warning">Without Shizuku, SYF Volume still handles your regular Android volume. Per-app controls won’t be available.</string>
+    <string name="setup_shizuku_consumer_description">Use Shizuku or Kirizuku for per-app volume control. It’s optional, and you can add it later from the Access tab.</string>
+    <string name="setup_shizuku_without_warning">Without a connected manager, SYF Volume still handles your regular Android volume. Per-app controls won’t be available.</string>
     <string name="setup_shizuku_ready_simple">Shizuku is connected. Per-app volume controls are ready.</string>
     <string name="setup_open_shizuku">Open Shizuku</string>
     <string name="setup_connect_shizuku">Connect Shizuku</string>
@@ -72,7 +72,6 @@
     <string name="tutorial_replay_title">REPLAY TUTORIAL</string>
     <string name="tutorial_replay_body">Press a volume button, revisit the overlay demo, and tour SYF Volume’s main tabs again.</string>
     <string name="tutorial_replay_action">START TUTORIAL</string>
-    <string name="setup_install_shizuku">Install Shizuku</string>
     <string name="setup_retry_connection">Retry connection</string>
     <string name="setup_refresh">Refresh</string>
     <string name="dismiss">Dismiss</string>
