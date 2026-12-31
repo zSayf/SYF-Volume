@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   release:
+    if: vars.SYF_CI_SIGNING == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

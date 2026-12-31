@@ -48,8 +48,8 @@ android {
         applicationId = "com.zsayf.syfvolume"
         minSdk = 29
         targetSdk = amplyTargetSdk
-        versionCode = 87
-        versionName = "1.4.5"
+        versionCode = 88
+        versionName = "1.4.6"
         if (versionedReleaseRequested) {
             versionCode = nextVersionCode
             versionName = nextVersionName

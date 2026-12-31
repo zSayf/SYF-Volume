@@ -33,6 +33,12 @@ jobs:
           AAPT="$(find "$ANDROID_SDK_ROOT/build-tools" -name aapt -type f | sort -V | tail -1)"
           test -n "$APK"
           "$AAPT" dump badging "$APK" | grep -q "targetSdkVersion:'36'"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          grep -q "sdkVersion:'29'" <<< "$BADGING"
+          grep -q "uses-feature-not-required: name='android.hardware.bluetooth'" <<< "$BADGING"
+          for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+            grep -q "native-code:.*'$abi'" <<< "$BADGING"
+          done
           ! "$AAPT" dump permissions "$APK" | grep -q 'android.permission.SYSTEM_ALERT_WINDOW'
           "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep 'android:allowBackup' | grep -q '0x0'
           unzip -l "$APK" | grep -q 'assets/NOTICE'
@@ -53,7 +59,7 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
         with:
-          name: amply-screenshot-evasion-debug-${{ github.sha }}
+          name: syf-volume-debug-${{ github.sha }}
           retention-days: 14
           compression-level: 0
           if-no-files-found: error
